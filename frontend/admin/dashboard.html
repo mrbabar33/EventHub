@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard - EventHub</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container section">
+    <div class="admin-head">
+      <h1 class="page-title">Manage Events</h1>
+      <a href="event-form.html" class="btn btn-primary">+ Add Event</a>
+    </div>
+
+    <p id="adminMsg" class="error" hidden></p>
+
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Picture</th><th>Title</th><th>Category</th>
+            <th>Date &amp; Time</th><th>Price</th><th>Seats</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="eventsBody">
+          <tr><td colspan="7" class="muted">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="js/admin-api.js"></script>
+  <script src="js/admin-guard.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

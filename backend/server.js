@@ -1,4 +1,5 @@
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
@@ -9,11 +10,17 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.get('/', (req, res) => res.send('EventHub API chal rahi hai'));
+// Make uploaded images public (http://localhost:5000/uploads/filename.jpg)
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+app.get('/', (req, res) => res.send('EventHub API is running'));
 
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/events', require('./routes/eventRoutes'));
 app.use('/api/bookings', require('./routes/bookingRoutes'));
+
+// Admin routes
+app.use('/api/admin/events', require('./routes/admin/adminEventRoutes'));
 
 app.use(notFound);
 app.use(errorHandler);

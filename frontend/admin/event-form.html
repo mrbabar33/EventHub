@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event Form - EventHub Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/navbar.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header id="navbar"></header>
+
+  <main class="container section">
+    <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+    <h1 class="page-title" id="formTitle">Add Event</h1>
+
+    <form id="eventForm" class="admin-form">
+      <p id="formError" class="error" hidden></p>
+
+      <label for="title">Title</label>
+      <input type="text" id="title" required>
+
+      <div class="form-row">
+        <div>
+          <label for="category">Category</label>
+          <select id="category" required>
+            <option value="concert">Concert</option>
+            <option value="seminar">Seminar</option>
+            <option value="university">University</option>
+          </select>
+        </div>
+        <div>
+          <label for="venue">Venue</label>
+          <input type="text" id="venue" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="date">Date</label>
+          <input type="date" id="date" required>
+        </div>
+        <div>
+          <label for="time">Time</label>
+          <input type="time" id="time">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="price">Price (Rs., 0 = Free)</label>
+          <input type="number" id="price" min="0" value="0" required>
+        </div>
+        <div>
+          <label for="seatsLeft">Seats available</label>
+          <input type="number" id="seatsLeft" min="0" required>
+        </div>
+      </div>
+
+      <label for="description">Description</label>
+      <textarea id="description" rows="5"></textarea>
+
+      <label for="image">Picture (JPG, PNG or WEBP, max 3 MB)</label>
+      <input type="file" id="image" accept="image/png, image/jpeg, image/webp">
+      <img id="preview" class="preview" alt="" hidden>
+
+      <button type="submit" class="btn btn-primary btn-block" id="saveBtn">Save Event</button>
+    </form>
+  </main>
+
+  <script src="../js/utils.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="js/admin-api.js"></script>
+  <script src="js/admin-guard.js"></script>
+  <script src="js/event-form.js"></script>
+</body>
+</html>

@@ -29,8 +29,11 @@ const EventsAPI = {
 };
 
 const BookingsAPI = {
-  create: (eventId, tickets) =>
-    apiFetch('/bookings', { method: 'POST', body: JSON.stringify({ eventId, tickets }) }),
+  create: (eventId, tickets, attendee) =>
+    apiFetch('/bookings', {
+      method: 'POST',
+      body: JSON.stringify({ eventId, tickets, attendee })
+    }),
   mine: () => apiFetch('/bookings/my'),
   getOne: (id) => apiFetch('/bookings/' + id)
 };

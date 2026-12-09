@@ -1,10 +1,10 @@
-// Booking banane ka kaam: event-details.js isko call karta hai
-async function bookEvent(eventId, tickets) {
+// Creates the booking: event-details.js calls this
+async function bookEvent(eventId, tickets, attendee) {
   if (!requireAuth()) return;
 
-  const booking = await BookingsAPI.create(eventId, tickets);
+  const booking = await BookingsAPI.create(eventId, tickets, attendee);
 
-  // Confirmed page ke liye save kar lo
+  // Save for the confirmation page
   sessionStorage.setItem('lastBooking', JSON.stringify(booking));
   location.href = 'booking-confirmed.html?id=' + (booking._id || booking.bookingId);
 }

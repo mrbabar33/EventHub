@@ -5,20 +5,29 @@ const generateBookingId = require('../utils/generateBookingId');
 const generateQR = require('../utils/generateQR');
 const sendEmail = require('../utils/sendEmail');
 
-// POST /api/bookings   body: { eventId, tickets }
+// POST /api/bookings   body: { eventId, tickets, attendee: { name, className, department } }
 exports.createBooking = async (req, res, next) => {
   try {
-    const { eventId, tickets } = req.body;
+    const { eventId, tickets, attendee } = req.body;
     const qty = Number(tickets);
 
     if (!mongoose.isValidObjectId(eventId)) {
-      return res.status(400).json({ message: 'Event ID galat hai' });
+      return res.status(400).json({ message: 'Invalid event ID' });
     }
     if (!Number.isInteger(qty) || qty < 1 || qty > 10) {
-      return res.status(400).json({ message: 'Tickets 1 se 10 ke beech honi chahiye' });
+      return res.status(400).json({ message: 'Tickets must be between 1 and 10' });
     }
 
-    // Seats ek hi step mein check + kam hoti hain (do log ek sath book karein to bhi safe)
+    // Validate attendee details
+    const attName = attendee && typeof attendee.name === 'string' ? attendee.name.trim() : '';
+    const attClass = attendee && typeof attendee.className === 'string' ? attendee.className.trim() : '';
+    const attDept = attendee && typeof attendee.department === 'string' ? attendee.department.trim() : '';
+
+    if (!attName || !attClass || !attDept) {
+      return res.status(400).json({ message: 'Name, class and department are required' });
+    }
+
+    // Check seats and reduce them in a single step (safe even if two people book at once)
     const event = await Event.findOneAndUpdate(
       { _id: eventId, seatsLeft: { $gte: qty } },
       { $inc: { seatsLeft: -qty } },
@@ -28,14 +37,14 @@ exports.createBooking = async (req, res, next) => {
     if (!event) {
       const exists = await Event.exists({ _id: eventId });
       return res.status(exists ? 400 : 404).json({
-        message: exists ? 'Itni seats available nahi hain' : 'Event nahi mila'
+        message: exists ? 'Not enough seats available' : 'Event not found'
       });
     }
 
     try {
       const bookingId = await generateBookingId();
       const qrCode = await generateQR(
-        JSON.stringify({ bookingId, event: event.title, tickets: qty })
+        JSON.stringify({ bookingId, event: event.title, tickets: qty, name: attName })
       );
 
       const booking = await Booking.create({
@@ -44,12 +53,17 @@ exports.createBooking = async (req, res, next) => {
         event: event._id,
         tickets: qty,
         totalPaid: event.price * qty,
-        qrCode
+        qrCode,
+        attendee: {
+          name: attName,
+          className: attClass,
+          department: attDept
+        }
       });
 
       await booking.populate('event');
 
-      // Email fail ho to booking cancel nahi hoti
+      // If the email fails, the booking is not cancelled
       sendEmail({
         to: req.user.email,
         subject: `Booking Confirmed - ${event.title}`,
@@ -58,6 +72,9 @@ exports.createBooking = async (req, res, next) => {
           <p>Booking ID: <b>${bookingId}</b></p>
           <p>Event: ${event.title}</p>
           <p>Date: ${event.date.toDateString()}</p>
+          <p>Name: ${attName}</p>
+          <p>Class: ${attClass}</p>
+          <p>Department: ${attDept}</p>
           <p>Tickets: ${qty}</p>
           <p>Total Paid: Rs. ${booking.totalPaid}</p>
           <img src="${qrCode}" alt="QR Code" width="200">`
@@ -65,7 +82,7 @@ exports.createBooking = async (req, res, next) => {
 
       res.status(201).json(booking);
     } catch (err) {
-      // Booking na bani to seats wapas kar do
+      // If the booking was not created, give the seats back
       await Event.findByIdAndUpdate(event._id, { $inc: { seatsLeft: qty } });
       throw err;
     }
@@ -82,7 +99,7 @@ exports.myBookings = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-// GET /api/bookings/:id   (_id ya bookingId dono chalta hai)
+// GET /api/bookings/:id   (_id or bookingId both work)
 exports.getBooking = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -91,7 +108,7 @@ exports.getBooking = async (req, res, next) => {
       : { bookingId: id, user: req.user._id };
 
     const booking = await Booking.findOne(query).populate('event');
-    if (!booking) return res.status(404).json({ message: 'Booking nahi mili' });
+    if (!booking) return res.status(404).json({ message: 'Booking not found' });
 
     res.json(booking);
   } catch (err) { next(err); }

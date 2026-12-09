@@ -7,7 +7,12 @@ const bookingSchema = new mongoose.Schema(
     event: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', required: true },
     tickets: { type: Number, required: true, min: 1 },
     totalPaid: { type: Number, required: true, min: 0 },
-    qrCode: { type: String, required: true }
+    qrCode: { type: String, required: true },
+    attendee: {
+      name: { type: String, required: true, trim: true },
+      className: { type: String, required: true, trim: true },
+      department: { type: String, required: true, trim: true }
+    }
   },
   { timestamps: true }
 );

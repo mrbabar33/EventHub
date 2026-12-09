@@ -18,6 +18,21 @@
     </div>
   </main>
 
+  <!-- Attendee details popup -->
+  <div id="attendeeModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h3>Attendee Details</h3>
+      <input type="text" id="attName" placeholder="Full name" />
+      <input type="text" id="attClass" placeholder="Class (e.g. BSCS 6th)" />
+      <input type="text" id="attDept" placeholder="Department" />
+      <p id="attError" style="color:red;"></p>
+      <div class="modal-actions">
+        <button type="button" id="attCancel">Cancel</button>
+        <button type="button" id="attConfirm">Confirm Booking</button>
+      </div>
+    </div>
+  </div>
+
   <script src="../js/utils.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
