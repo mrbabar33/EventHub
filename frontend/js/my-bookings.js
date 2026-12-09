@@ -7,7 +7,7 @@ async function loadBookings() {
     const bookings = await BookingsAPI.mine();
 
     if (!bookings.length) {
-      list.innerHTML = `<p class="muted">Abhi koi booking nahi. <a href="browse.html" style="color:var(--teal);font-weight:600">Events dekho</a></p>`;
+      list.innerHTML = `<p class="muted">No Boooking. <a href="browse.html" style="color:var(--teal);font-weight:600">Events dekho</a></p>`;
       return;
     }
 
